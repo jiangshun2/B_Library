@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>图书馆管理系统 - 毕业设计答辩</title>
+<style>
+/* ========== RESET & BASE ========== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --green-bright: #31cf6a;
+  --green-dark: #062418;
+  --green-forest: #0a3d29;
+  --green-mint: #ecfbf1;
+  --green-mint-strong: #d8f8e3;
+  --ink: #101214;
+  --text: #3f4642;
+  --muted: #6d746f;
+  --line: #dde5df;
+  --panel: #ffffff;
+  --soft: #f4f6f4;
+  --red: #ff4757;
+  --orange: #ffa502;
+  --blue: #3742fa;
+  --radius-page: 22px;
+  --radius-card: 14px;
+  --radius-ctrl: 8px;
+}
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, sans-serif;
+  background: var(--green-dark);
+  color: var(--ink);
+}
+
+/* ========== SLIDE CONTAINER ========== */
+.slides-container {
+  width: 100vw; height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 80px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(60px);
+  transition: all 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.slide.active {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
+.slide.exit-left {
+  opacity: 0;
+  transform: translateX(-60px);
+}
+
+/* ========== SLIDE BACKGROUNDS ========== */
+.slide.bg-cover {
+  background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-forest) 40%, #0d4a32 100%);
+  color: #fff;
+}
+.slide.bg-light {
+  background: linear-gradient(160deg, #fafffb 0%, var(--soft) 40%, var(--green-mint) 100%);
+  color: var(--ink);
+}
+.slide.bg-white {
+  background: #fff;
+  color: var(--ink);
+}
+.slide.bg-gradient-green {
+  background: linear-gradient(135deg, var(--green-forest) 0%, #063d26 50%, var(--green-dark) 100%);
+  color: #fff;
+}
+
+/* ========== TYPOGRAPHY ========== */
+.slide-title {
+  font-size: clamp(28px, 3.5vw, 48px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 24px;
+}
+.slide-title .accent {
+  color: var(--green-bright);
+}
+.slide-subtitle {
+  font-size: clamp(16px, 1.6vw, 24px);
+  font-weight: 400;
+  opacity: 0.85;
+  line-height: 1.6;
+  max-width: 800px;
+}
+.section-num {
+  font-size: clamp(48px, 8vw, 120px);
+  font-weight: 900;
+  color: rgba(49,207,106,0.12);
+  position: absolute;
+  top: 30px; left: 50px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+/* ========== LAYOUT HELPERS ========== */
+.flex-row { display: flex; gap: 40px; align-items: flex-start; }
+.flex-col { display: flex; flex-direction: column; gap: 20px; }
+.flex-center { justify-content: center; align-items: center; }
+.flex-1 { flex: 1; min-width: 0; }
+.text-center { text-align: center; }
+.gap-sm { gap: 16px; }
+.gap-md { gap: 24px; }
+.gap-lg { gap: 36px; }
+.mt-md { margin-top: 20px; }
+.mt-lg { margin-top: 36px; }
+
+/* ========== CARDS ========== */
+.card {
+  background: rgba(255,255,255,0.95);
+  border-radius: var(--radius-card);
+  padding: 28px 32px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+  border: 1px solid rgba(49,207,106,0.15);
+}
+.card.dark {
+  background: rgba(6,36,24,0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(49,207,106,0.2);
+  color: #e8f9ee;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+}
+
+/* ========== TABLES ========== */
+.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  font-size: clamp(13px, 1.1vw, 16px);
+}
+.data-table thead th {
+  background: var(--green-dark);
+  color: #fff;
+  padding: 14px 18px;
+  text-align: left;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.data-table tbody td {
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+.data-table tbody tr:last-child td { border-bottom: none; }
+.data-table tbody tr:hover td { background: var(--green-mint); }
+
+/* ========== TAG / BADGE ========== */
+.tag {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.tag-green { background: var(--green-mint); color: #0a6e35; }
+.tag-red { background: #ffe0e0; color: #9f1f1f; }
+.tag-blue { background: #e0e8ff; color: #2b3aa0; }
+.tag-orange { background: #fff0db; color: #996300; }
+
+/* ========== CODE BLOCK ========== */
+.code-block {
+  background: #0d1117;
+  color: #c9d1d9;
+  border-radius: var(--radius-card);
+  padding: 24px 28px;
+  font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+  font-size: clamp(12px, 1vw, 15px);
+  line-height: 1.65;
+  overflow-x: auto;
+  white-space: pre;
+  border: 1px solid rgba(49,207,106,0.2);
+  box-shadow: inset 0 2px 8px rgba(0,0,0,0.3);
+}
+.code-block .kw { color: #ff7b72; }
+.code-block .str { color: #a5d6ff; }
+.code-block .cmt { color: #8b949e; font-style: italic; }
+.code-block .fn { color: #d2a8ff; }
+.code-block .num { color: #79c0ff; }
+
+/* ========== FLOW CHART ELEMENTS ========== */
+.flow-box {
+  display: inline-block;
+  padding: 10px 22px;
+  border-radius: var(--radius-ctrl);
+  font-size: 14px;
+  font-weight: 600;
+  border: 2px solid;
+  text-align: center;
+  min-width: 140px;
+}
+.flow-box.start { background: var(--green-bright); color: #fff; border-color: var(--green-bright); }
+.flow-box.process { background: #fff; color: var(--ink); border-color: var(--green-bright); }
+.flow-box.decision { background: #fff; color: var(--ink); border-color: var(--orange); transform: rotate(0deg); border-radius: 8px; shape-outside: none;}
+.flow-box.end { background: var(--red); color: #fff; border-color: var(--red); }
+.flow-arrow { font-size: 20px; color: var(--muted); margin: 4px 0; }
+
+/* ========== PROGRESS BAR ========== */
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 4px;
+  background: var(--green-bright);
+  z-index: 999;
+  transition: width 0.3s ease;
+  box-shadow: 0 0 12px rgba(49,207,106,0.5);
+}
+
+/* ========== SLIDE COUNTER ========== */
+.slide-counter {
+  position: fixed;
+  bottom: 24px; right: 32px;
+  font-size: 14px;
+  color: rgba(255,255,255,0.45);
+  font-weight: 500;
+  z-index: 999;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========== NAV HINTS ========== |
+.nav-hints {
+  position: fixed;
+  bottom: 24px; left: 32px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.3);
+  z-index: 999;
+  display: flex; gap: 16px;
+}
+.nav-hints kbd {
+  background: rgba(255,255,255,0.12);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+/* ========== SECTION DIVIDER ========== */
+.section-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 30px;
+}
+.section-divider .line {
+  width: 48px;
+  height: 3px;
+  background: var(--green-bright);
+  border-radius: 2px;
+}
+.section-divider span {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--green-bright);
+}
+
+/* ========== GRID ========== */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+/* ========== LIST STYLES ========== */
+.check-list { list-style: none; }
+.check-list li {
+  padding: 8px 0 8px 32px;
+  position: relative;
+  font-size: clamp(14px, 1.2vw, 18px);
+  line-height: 1.5;
+}
+.check-list li::before {
+  content: '✓';
+  position: absolute; left: 0;
+  color: var(--green-bright);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+/* ========== ARCHITECTURE DIAGRAM ========== */
+.arch-layer {
+  border: 2px solid;
+  border-radius: var(--radius-card);
+  padding: 20px 28px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 15px;
+  position: relative;
+  transition: all 0.3s ease;
+}
+.arch-layer:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.12);
+}
+.arch-layer .layer-name { font-size: 12px; opacity: 0.6; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.1em; }
+.arch-arrow {
+  text-align: center;
+  font-size: 20px;
+  color: var(--muted);
+  line-height: 1;
+  padding: 4px 0;
+}
+
+/* ========== HIGHLIGHT BOX ========== */
+.hl-box {
+  border-left: 4px solid var(--green-bright);
+  padding: 16px 24px;
+  background: var(--green-mint);
+  border-radius: 0 var(--radius-ctrl) var(--radius-ctrl) 0;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ========== TOC ========== */
+.toc-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 24px;
+  border-radius: var(--radius-ctrl);
+  cursor: default;
+  transition: all 0.2s;
+  font-size: 17px;
+  font-weight: 500;
+}
+.toc-item:hover { background: rgba(49,207,106,0.08); transform: translateX(6px); }
+.toc-item .num {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--green-bright);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 900px) {
+  .slide { padding: 40px 32px; }
+  .flex-row { flex-direction: column; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .section-num { font-size: 60px; top: 16px; left: 20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="slides-container">
+
+<!-- ==================== SLIDE 1: COVER ==================== -->
+<div class="slide bg-cover active">
+  <div class="section-num">01</div>
+  <div style="position:absolute;top:30px;right:60px;text-align:right;opacity:0.6;font-size:14px;line-height:1.8;">
+    哈尔滨信息工程学院<br>软件学院 · 软件工程（计算机科学技术）<br>2024级
+  </div>
+  <div class="text-center" style="max-width:900px">
+    <div style="font-size:14px;font-weight:600;letter-spacing:0.3em;text-transform:uppercase;color:var(--green-bright);margin-bottom:20px;">
+      毕业设计答辩
+    </div>
+    <h1 class="slide-title" style="color:#fff;font-size:clamp(32px,4.5vw,64px);">
+      图书馆管理系统的<br><span class="accent">设计与实现</span>
+    </h1>
+    <p class="slide-subtitle" style="color:rgba(255,255,255,0.75);margin-top:20px;">
+      基于 JSP + Servlet + MySQL 的 Web 应用开发<br>
+      集成 DeepSeek AI 大模型的智能图书管理平台
+    </p>
+    <div style="display:flex;gap:40px;margin-top:48px;justify-content:center;">
+      <div style="text-align:center;">
+        <div style="font-size:28px;font-weight:800;color:var(--green-bright);">B_Library</div>
+        <div style="font-size:13px;opacity:0.6;margin-top:4px;">项目代号</div>
+      </div>
+      <div style="width:1px;background:rgba(255,255,255,0.2);"></div>
+      <div style="text-align:center;">
+        <div style="font-size:28px;font-weight:800;">蒋顺</div>
+        <div style="font-size:13px;opacity:0.6;margin-top:4px;">姓名</div>
+      </div>
+      <div style="width:1px;background:rgba(255,255,255,0.2);"></div>
+      <div style="text-align:center;">
+        <div style="font-size:28px;font-weight:800;">孙畅畅</div>
+        <div style="font-size:13px;opacity:0.6;margin-top:4px;">指导教师</div>
+      </div>
+      <div style="width:1px;background:rgba(255,255,255,0.2);"></div>
+      <div style="text-align:center;">
+        <div style="font-size:28px;font-weight:800;">2026.06.16</div>
+        <div style="font-size:13px;opacity:0.6;margin-top:4px;">日期</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 2: TOC ==================== -->
+<div class="slide bg-white">
+  <div class="section-num">02</div>
+  <div class="section-divider"><div class="line"></div><span>目录</span></div>
+  <h2 class="slide-title">汇报内容</h2>
+  <div class="flex-col" style="max-width:650px;width:100%;">
+    <div class="toc-item"><div class="num">1</div><span>项目背景与意义</span></div>
+    <div class="toc-item"><div class="num">2</div><span>需求分析</span></div>
+    <div class="toc-item"><div class="num">3</div><span>系统设计</span></div>
+    <div class="toc-item"><div class="num">4</div><span>详细设计与实现</span></div>
+    <div class="toc-item"><div class="num">5</div><span>系统演示</span></div>
+    <div class="toc-item"><div class="num">6</div><span>总结与展望</span></div>
+    <div class="toc-item"><div class="num">7</div><span>致谢</span></div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 3: BACKGROUND ==================== -->
+<div class="slide bg-light">
+  <div class="section-num">03</div>
+  <div class="section-divider"><div class="line"></div><span>Part 01</span></div>
+  <h2 class="slide-title">研究背景</h2>
+  <div class="flex-row" style="width:100%;max-width:1100px;">
+    <div class="card flex-1">
+      <div style="font-size:20px;font-weight:700;margin-bottom:16px;color:var(--green-dark);">
+        现实痛点
+      </div>
+      <ul class="check-list">
+        <li>传统手工管理模式效率低下、易出错</li>
+        <li>Excel记录方式难以应对数据增长</li>
+        <li>借阅/归还/库存统计缺乏自动化工具</li>
+        <li>读者咨询服务依赖人工，响应慢</li>
+      </ul>
+    </div>
+    <div class="card flex-1">
+      <div style="font-size:20px;font-weight:700;margin-bottom:16px;color:var(--green-dark);">
+        技术机遇
+      </div>
+      <ul class="check-list">
+        <li>MVC架构模式成熟稳定，适合中小系统</li>
+        <li>MySQL InnoDB提供完善事务和外键支持</li>
+        <li>DeepSeek等大模型API开放可调用</li>
+        <li>CSS3动画能力已完全替代JS动画库</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 4: PURPOSE & SIGNIFICANCE ==================== -->
+<div class="slide bg-cover">
+  <div class="section-num">04</div>
+  <div class="section-divider" style="border-color:rgba(49,207,106,0.4);"><div class="line"></div><span style="color:rgba(255,255,255,0.5);">Part 01</span></div>
+  <h2 class="slide-title" style="color:#fff;">目的与意义</h2>
+  <div class="grid-2" style="width:100%;max-width:1000px;">
+    <div class="card dark">
+      <div style="font-size:18px;font-weight:700;margin-bottom:16px;color:var(--green-bright);">研究目的</div>
+      <div style="line-height:1.9;font-size:15px;">
+        <div style="margin-bottom:8px;"><strong>①</strong>&nbsp; 构建图书全生命周期管理平台</div>
+        <div style="margin-bottom:8px;"><strong>②</strong>&nbsp; 借阅/归还事务一致性保障</div>
+        <div style="margin-bottom:8px;"><strong>③</strong>&nbsp; Session双重安全守卫机制</div>
+        <div style="margin-bottom:8px;"><strong>④</strong>&nbsp; DeepSeek API智能问答集成</div>
+        <div><strong>⑤</strong>&nbsp; Greenly主题纯CSS动画体系</div>
+      </div>
+    </div>
+    <div class="card dark">
+      <div style="font-size:18px;font-weight:700;margin-bottom:16px;color:var(--green-bright);">研究意义</div>
+      <div style="line-height:1.9;font-size:15px;">
+        <div style="margin-bottom:8px;"><strong>理论：</strong>&nbsp; 实践MVC+DAO分层架构模式</div>
+        <div style="margin-bottom:8px;"><strong>实践：</strong>&nbsp; 验证跨表事务设计方案有效性</div>
+        <div style="margin-bottom:8px;"><strong>创新：</strong>&nbsp; 探索AI+传统信息系统融合路径</div>
+        <div><strong>工程：</strong>&nbsp; 纯CSS替代GSAP的实践经验总结</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 5: ACTORS & FEATURES ==================== -->
+<div class="slide bg-white">
+  <div class="section-num">05</div>
+  <div class="section-divider"><div class="line"></div><span>Part 02 需求分析</span></div>
+  <h2 class="slide-title">参与者与功能全景</h2>
+  <div style="width:100%;max-width:1050px;">
+    <!-- Center actor -->
+    <div style="text-align:center;margin-bottom:28px;">
+      <div class="flow-box start" style="min-width:200px;font-size:17px;padding:14px 32px;">
+        系统管理员 (核心角色)
+      </div>
+    </div>
+    <!-- Feature cards -->
+    <div class="grid-3">
+      <div class="card" style="text-align:center;">
+        <div style="font-size:28px;margin-bottom:8px;">🔐</div>
+        <div style="font-weight:700;font-size:16px;margin-bottom:6px;">用户认证</div>
+        <div style="font-size:13px;color:var(--muted);">登录 / 注册 / Session管理</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:28px;margin-bottom:8px;">📚</div>
+        <div style="font-weight:700;font-size:16px;margin-bottom:6px;">图书管理</div>
+        <div style="font-size:13px;color:var(--muted);">CRUD / 搜索 / 分类筛选 / 分页</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:28px;margin-bottom:8px;">📖</div>
+        <div style="font-weight:700;font-size:16px;margin-bottom:6px;">借阅管理</div>
+        <div style="font-size:13px;color:var(--muted);">借书操作 / 库存扣减 / 上限校验</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:28px;margin-bottom:8px;">📋</div>
+        <div style="font-weight:700;font-size:16px;margin-bottom:6px;">归还管理</div>
+        <div style="font-size:13px;color:var(--muted);">还书操作 / 库存恢复 / 逾期标识</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:28px;margin-bottom:8px;">👥</div>
+        <div style="font-weight:700;font-size:16px;margin-bottom:6px;">读者管理</div>
+        <div style="font-size:13px;color:var(--muted);">档案CRUD / 借阅限额控制</div>
+      </div>
+      <div class="card" style="text-align:center;">
+        <div style="font-size:28px;margin-bottom:8px;">🤖</div>
+        <div style="font-weight:700;font-size:16px;margin-bottom:6px;">AI智能问答</div>
+        <div style="font-size:13px;color:var(--muted);">DeepSeek驱动 / 图书推荐 / 咨询</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 6: USE CASES ==================== -->
+<div class="slide bg-light">
+  <div class="section-num">06</div>
+  <div class="section-divider"><div class="line"></div><span>Part 02 需求分析</span></div>
+  <h2 class="slide-title">核心用例</h2>
+  <div class="grid-3" style="width:100%;max-width:1100px;">
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <span class="tag tag-green">UC-A1</span>
+        <strong style="font-size:17px;">登录认证</strong>
+      </div>
+      <div style="font-size:14px;line-height:1.7;color:var(--text);">
+        <strong>前置：</strong>已注册账号<br>
+        <strong>流程：</strong>输入凭据 → Service校验 → DAO查询 → 匹配成功 → 创建Session → 跳转仪表盘<br>
+        <strong>异常：</strong>凭据错误 → 携带error参数重定向至注册页
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <span class="tag tag-blue">UC-D2</span>
+        <strong style="font-size:17px;">执行借阅</strong>
+      </div>
+      <div style="font-size:14px;line-height:1.7;color:var(--text);">
+        <strong>前置：</strong>库存>0 且读者有效<br>
+        <strong>校验链：</strong>读者存在→借阅上限→图书存在→库存充足<br>
+        <strong>事务：</strong>INSERT borrow + UPDATE reader+1 + UPDATE book-1<br>
+        <strong>异常：</strong>任一校验失败立即返回具体错误信息
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <span class="tag tag-orange">UC-E2</span>
+        <strong style="font-size:17px;">执行归还</strong>
+      </div>
+      <div style="font-size:14px;line-height:1.7;color:var(--text);">
+        <strong>前置：</strong>存在未归还的借阅记录<br>
+        <strong>事务：</strong>UPDATE return_time=NOW() + stock+1 + current_borrow-1<br>
+        <strong>查询：</strong>三表JOIN (borrow+book+reader)<br>
+        <strong>特色：</strong>前端自动判断逾期并红标显示
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 7: NON-FUNCTIONAL ==================== -->
+<div class="slide bg-white">
+  <div class="section-num">07</div>
+  <div class="section-divider"><div class="line"></div><span>Part 02 需求分析</span></div>
+  <h2 class="slide-title">非功能需求</h2>
+  <div class="grid-2" style="width:100%;max-width:1000px;">
+    <div class="card">
+      <div style="font-size:18px;font-weight:700;color:var(--green-dark);margin-bottom:14px;">性能与安全</div>
+      <table class="data-table" style="font-size:14px;">
+        <thead><tr><th>指标</th><th>要求</th></tr></thead>
+        <tbody>
+          <tr><td>页面加载</td><td>< 2秒</td></tr>
+          <tr><td>API响应</td><td>< 500ms (P99)</td></tr>
+          <tr><td>并发用户</td><td>≥ 50人同时在线</td></tr>
+          <tr><td>身份认证</td><td>Session双重守卫</td></tr>
+          <tr><td>SQL注入防护</td><td>全量PreparedStatement</td></tr>
+          <tr><td>XSS防护</td><td>HTML转义处理</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div style="font-size:18px;font-weight:700;color:var(--green-dark);margin-bottom:14px;">可用性与兼容性</div>
+      <table class="data-table" style="font-size:14px;">
+        <thead><tr><th>维度</th><th>标准</th></tr></thead>
+        <tbody>
+          <tr><td>操作反馈</td><td>Toast消息提示</td></tr>
+          <tr><td>删除确认</td><td>二次确认对话框</td></tr>
+          <tr><td>键盘支持</td><td>Enter提交/Esc关闭</td></tr>
+          <tr><td>Chrome/Firefox</td><td>最新2版本完整支持</td></tr>
+          <tr><td>Edge</td><td>最新2版本完整支持</td></tr>
+          <tr><td>IE 11</td><td>不支持</td></tr>
+          <tr><td>响应式断点</td><td>≤900px / ≤520px</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 8: TECH STACK ==================== -->
+<div class="slide bg-gradient-green">
+  <div class="section-num">08</div>
+  <div class="section-divider" style="border-color:rgba(49,207,106,0.4);"><div class="line"></div><span style="color:rgba(255,255,255,0.5);">Part 03 系统设计</span></div>
+  <h2 class="slide-title" style="color:#fff;">技术选型</h2>
+  <div style="width:100%;max-width:1100px;">
+    <table class="data-table" style="background:rgba(255,255,255,0.95);">
+      <thead><tr><th>层次</th><th>技术选型</th><th>版本</th><th>选择理由</th></tr></thead>
+      <tbody>
+        <tr><td><strong>开发语言</strong></td><td>Java</td><td>1.8</td><td>企业主流LTS版本</td></tr>
+        <tr><td><strong>Web框架</strong></td><td>Servlet + JSP</td><td>4.0 / 2.3</td><td>轻量零配置注解路由</td></tr>
+        <tr><td><strong>数据库</strong></td><td>MySQL</td><td>8.0</td><td>InnoDB事务+外键+utf8mb4</td></tr>
+        <tr><td><strong>服务器</strong></td><td>Tomcat 9 Embedded</td><td>9.x</td><td>Cargo插件一键启动</td></tr>
+        <tr><td><strong>前端样式</strong></td><td>CSS3 (Greenly)</td><td>—</td><td>森林绿主题+纯CSS动画</td></tr>
+        <tr><td><strong>前端交互</strong></td><td>Vanilla JS AJAX</td><td>ES5+</td><td>无框架依赖轻量高效</td></tr>
+        <tr><td><strong>AI服务</strong></td><td>DeepSeek API</td><td>—</td><td>国产大模型RESTful接口</td></tr>
+        <tr><td><strong>构建工具</strong></td><td>Maven</td><td>3.x</td><td>依赖管理+Cargo嵌入部署</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 9: ARCHITECTURE (KEY PAGE) ==================== -->
+<div class="slide bg-light">
+  <div class="section-num">09</div>
+  <div class="section-divider"><div class="line"></div><span>Part 03 系统设计</span></div>
+  <h2 class="slide-title">五层分层架构</h2>
+  <div style="width:100%;max-width:850px;">
+    <div class="arch-layer" style="background:linear-gradient(135deg,#31cf6a,#25b85a);color:#fff;border-color:var(--green-bright);">
+      <div class="layer-name">Layer 1 — 表示层 Presentation</div>
+      JSP (9页) + CSS (Greenly主题) + JavaScript (AJAX)
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-layer" style="background:linear-gradient(135deg,#0a3d29,#062418);color:#e8f9ee;border-color:var(--green-forest);">
+      <div class="layer-name">Layer 2 — 控制层 Controller</div>
+      9个Servlet (@WebServlet注解路由 + Action分发机制)
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-layer" style="background:#fff;color:var(--ink);border-color:var(--green-bright);">
+      <div class="layer-name" style="color:var(--muted);">Layer 3 — 业务逻辑层 Service</div>
+      AdminService / BookService / BorrowService / ReaderService — 业务规则校验 + 事务协调
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-layer" style="background:#fff;color:var(--ink);border-color:var(--green-bright);">
+      <div class="layer-name" style="color:var(--muted);">Layer 4 — 数据访问层 DAO</div>
+      AdminDao / BookDao / ReaderDao / BorrowDao — PreparedStatement 参数化查询
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-layer" style="background:#f0f7f3;color:var(--ink);border-color:var(--green-mint-strong);">
+      <div class="layer-name" style="color:var(--muted);">Layer 5 — 工具层 Utility</div>
+      DBUtil (连接池) / JSONUtil (序列化) / EncodingFilter (UTF-8)
+    </div>
+    <div class="arch-arrow" style="color:var(--green-bright);">↕ JDBC</div>
+    <div style="display:flex;gap:20px;justify-content:center;">
+      <div class="card" style="padding:14px 24px;text-align:center;">
+        <div style="font-weight:700;color:var(--green-dark);">MySQL 8</div>
+        <div style="font-size:12px;color:var(--muted);">library_jiangshun :3310</div>
+      </div>
+      <div class="card" style="padding:14px 24px;text-align:center;">
+        <div style="font-weight:700;color:var(--green-dark);">DeepSeek API</div>
+        <div style="font-size:12px;color:var(--muted);">AI 智能问答</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 10: ER DIAGRAM ==================== -->
+<div class="slide bg-white">
+  <div class="section-num">10</div>
+  <div class="section-divider"><div class="line"></div><span>Part 03 系统设计</span></div>
+  <h2 class="slide-title">数据库 E-R 模型</h2>
+  <div style="width:100%;max-width:1000px;">
+    <div class="grid-3" style="margin-bottom:24px;">
+      <div class="card" style="padding:18px;">
+        <div style="font-weight:700;color:var(--green-dark);font-size:15px;margin-bottom:8px;">admin (独立)</div>
+        <div style="font-size:13px;font-family:'Consolas',monospace;color:var(--text);line-height:1.7;">
+          id (PK)<br>username (UQ)<br>password<br>name
+        </div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <div style="font-weight:700;color:var(--green-dark);font-size:15px;margin-bottom:8px;">book (独立)</div>
+        <div style="font-size:13px;font-family:'Consolas',monospace;color:var(--text);line-height:1.7;">
+          id (PK)<br>book_name<br>isbn (UQ)<br>author / publisher<br>category / stock≥0
+        </div>
+      </div>
+      <div class="card" style="padding:18px;">
+        <div style="font-weight:700;color:var(--green-dark);font-size:15px;margin-bottom:8px;">reader (独立)</div>
+        <div style="font-size:13px;font-family:'Consolas',monospace;color:var(--text);line-height:1.7;">
+          id (PK)<br>reader_no (UQ)<br>name / phone<br>max_borrow=5<br>current_borrow≥0
+        </div>
+      </div>
+    </div>
+    <div class="hl-box" style="text-align:center;">
+      <div style="font-weight:700;font-size:16px;margin-bottom:10px;">borrow (关联表)</div>
+      <div style="font-size:14px;font-family:'Consolas',monospace;display:flex;gap:20px;justify-content:center;flex-wrap:wrap;">
+        <span>id (PK)</span>
+        <span>reader_id (FK→reader CASCADE)</span>
+        <span>book_id (FK→book CASCADE)</span>
+        <span>borrow_time</span>
+        <span>due_time</span>
+        <span>return_time (NULL=未归还)</span>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--muted);">
+      关系：reader 1:N borrow N:1 book &nbsp;|&nbsp; 通过 return_time 区分历史和在借
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 11: AUTH DOUBLE GUARD ==================== -->
+<div class="slide bg-cover">
+  <div class="section-num">11</div>
+  <div class="section-divider" style="border-color:rgba(49,207,106,0.4);"><div class="line"></div><span style="color:rgba(255,255,255,0.5);">Part 04 详细设计</span></div>
+  <h2 class="slide-title" style="color:#fff;">登录认证 —— 双重安全守卫</h2>
+  <div class="grid-2" style="width:100%;max-width:1050px;">
+    <div class="card dark">
+      <div style="font-size:17px;font-weight:700;margin-bottom:14px;color:var(--green-bright);">第一道防线：JSP 层</div>
+      <div class="code-block" style="font-size:13px;padding:16px;border-radius:10px;">
+<span class="cmt">// header.jsp — 公共头部片段</span>
+Admin admin = (Admin) session.getAttribute(<span class="str">"admin"</span>);
+<span class="kw">if</span> (admin == <span class="kw">null</span>) {
+    response.sendRedirect(
+      request.getContextPath() + <span class="str">"/login.jsp"</span>);
+    <span class="kw">return</span>;  <span class="cmt">// 终止页面渲染</span>
+}</div>
+      <div style="margin-top:14px;font-size:14px;line-height:1.6;">
+        每次 JSP 页面通过 <code style="background:rgba(49,207,106,0.15);padding:2px 6px;border-radius:4px;">&lt;%@ include %&gt;</code> 引用时自动执行<br>
+        未登录 → 重定向到 login.jsp（防止直接访问HTML）
+      </div>
+    </div>
+    <div class="card dark">
+      <div style="font-size:17px;font-weight:700;margin-bottom:14px;color:var(--green-bright);">第二道防线：Servlet 层</div>
+      <div class="code-block" style="font-size:13px;padding:16px;border-radius:10px;">
+<span class="cmt">// 各业务Servlet 共有模式</span>
+HttpSession session = req.getSession(<span class="kw">false</span>);
+<span class="kw">if</span> (session == <span class="kw">null</span>
+    || session.getAttribute(<span class="str">"admin"</span>) == <span class="kw">null</span>) {
+    resp.setStatus(<span class="num">401</span>);
+    out.write(<span class="str">"{\"success\":false,\"message\":\"未登录\"}"</span>);
+    <span class="kw">return</span>;
+}</div>
+      <div style="margin-top:14px;font-size:14px;line-height:1.6;">
+        AJAX请求返回 HTTP 401 JSON<br>
+        前端 common.js 检测到401 → 自动跳转 login.jsp
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 12: BOOK ACTION DISPATCH ==================== -->
+<div class="slide bg-light">
+  <div class="section-num">12</div>
+  <div class="section-divider"><div class="line"></div><span>Part 04 详细设计</span></div>
+  <h2 class="slide-title">图书管理 —— Action 分发模式</h2>
+  <div style="width:100%;max-width:900px;">
+    <div class="code-block" style="font-size:13px;">
+<span class="cmt">// BookManageServlet.java — @WebServlet("/bookManage")</span>
+<span class="cmt">// 统一入口：GET/POST /bookManage?action=xxx</span>
+
+String action = req.getParameter(<span class="str">"action"</span>);
+
+<span class="kw">switch</span>(action) {
+    <span class="kw">case</span> <span class="str">"list"</span>:       handleList();     <span class="cmt">// 分页列表+搜索+分类</span>
+    <span class="kw">case</span> <span class="str">"add"</span>:        handleAdd();      <span class="cmt">// 新增图书+校验</span>
+    <span class="kw">case</span> <span class="str">"edit"</span>:       handleEdit();     <span class="cmt">// 编辑回显+更新</span>
+    <span class="kw">case</span> <span class="str">"delete"</span>:     handleDelete();   <span class="cmt">// 删除+CASCADE</span>
+    <span class="kw">case</span> <span class="str">"get"</span>:        handleGet();      <span class="cmt">// 单条详情JSON</span>
+    <span class="kw">case</span> <span class="str">"categories"</span>: handleCategories(); <span class="cmt">// 分类下拉列表</span>
+    <span class="kw">default</span>:             <span class="cmt">// {"success":false,"message":"未知操作"}</span>
+}</div>
+    <div class="flex-row mt-lg" style="flex-wrap:wrap;gap:12px;">
+      <div class="tag tag-green">动态SQL拼接 WHERE 1=1</div>
+      <div class="tag tag-green">ISBN全局唯一约束</div>
+      <div class="tag tag-green">LIMIT/OFFSET分页</div>
+      <div class="tag tag-blue">AJAX无刷新操作</div>
+      <div class="tag tag-blue">模态框CRUD交互</div>
+      <div class="tag tag-orange">删除级联借阅记录</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 13: BORROW TRANSACTION (HIGHLIGHT) ==================== -->
+<div class="slide bg-white">
+  <div class="section-num">13</div>
+  <div class="section-divider"><div class="line"></div><span>Part 04 详细设计 · 核心亮点</span></div>
+  <h2 class="slide-title">借阅管理 —— 跨表事务一致性保障</h2>
+  <div class="flex-row" style="width:100%;max-width:1120px;">
+    <div style="flex:1.1;min-width:0;">
+      <div style="font-size:16px;font-weight:700;color:var(--green-dark);margin-bottom:14px;">六步校验链</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:8px;background:var(--soft);font-size:14px;">
+          <span style="width:24px;height:24px;border-radius:50%;background:var(--green-bright);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;">1</span>
+          readerNo 为空? → "读者编号不能为空"
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:8px;background:var(--soft);font-size:14px;">
+          <span style="width:24px;height:24px;border-radius:50%;background:var(--green-bright);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;">2</span>
+          findReaderByNo() == null? → "读者不存在"
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:8px;background:var(--soft);font-size:14px;">
+          <span style="width:24px;height:24px;border-radius:50%;background:var(--green-bright);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;">3</span>
+          currentBorrow ≥ maxBorrow? → "已达上限(最多5本)"
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:8px;background:var(--soft);font-size:14px;">
+          <span style="width:24px;height:24px;border-radius:50%;background:var(--green-bright);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;">4</span>
+          findById(bookId) == null? → "图书不存在"
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:8px;background:var(--soft);font-size:14px;">
+          <span style="width:24px;height:24px;border-radius:50%;background:var(--green-bright);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;">5</span>
+          stock ≤ 0? → "图书库存不足"
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:8px;background:var(--green-mint);border:2px solid var(--green-bright);font-size:14px;font-weight:600;">
+          <span style="width:24px;height:24px;border-radius:50%;background:var(--green-dark);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;">✓</span>
+          全部通过 → 进入三步原子事务 ↓
+        </div>
+      </div>
+    </div>
+    <div style="flex:0.9;min-width:0;">
+      <div style="font-size:16px;font-weight:700;color:var(--green-dark);margin-bottom:14px;">三步原子事务</div>
+      <div class="code-block" style="font-size:12px;">
+Connection conn = DBUtil.getConnection();
+<span class="kw">try</span> {
+    conn.setAutoCommit(<span class="kw">false</span>);  <span class="cmt">// 开启手动事务</span>
+
+    <span class="cmt">// STEP 1: 插入借阅记录</span>
+    <span class="fn">INSERT INTO</span> borrow(reader_id, book_id,
+        borrow_time, due_time, return_time)
+    VALUES(?, ?, NOW(),
+        DATE_ADD(NOW(), INTERVAL <span class="num">30</span> DAY), <span class="kw">NULL</span>);
+
+    <span class="cmt">// STEP 2: 读者已借数 +1</span>
+    <span class="fn">UPDATE</span> reader
+    SET current_borrow = current_borrow + <span class="num">1</span>
+    WHERE id = ?;
+
+    <span class="cmt">// STEP 3: 图书库存 -1</span>
+    <span class="fn">UPDATE</span> book SET stock = stock - <span class="num">1</span>
+    WHERE id = ?;
+
+    conn.commit();   <span class="cmt">// 全部成功 → 提交</span>
+} <span class="kw">catch</span> (Exception e) {
+    conn.rollback(); <span class="cmt">// 任一失败 → 回滚!</span>
+} <span class="kw">finally</span> {
+    conn.setAutoCommit(<span class="kw">true</span>); <span class="cmt">// 恢复</span>
+}</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 14: RETURN + OVERDUE ==================== -->
+<div class="slide bg-light">
+  <div class="section-num">14</div>
+  <div class="section-divider"><div class="line"></div><span>Part 04 详细设计</span></div>
+  <h2 class="slide-title">归还管理 —— 逆事务 + 逾期标识</h2>
+  <div class="flex-row" style="width:100%;max-width:1080px;">
+    <div class="card flex-1">
+      <div style="font-size:16px;font-weight:700;color:var(--green-dark);margin-bottom:14px;">归还事务（借阅的逆操作）</div>
+      <div class="code-block" style="font-size:12px;">
+conn.setAutoCommit(<span class="kw">false</span>);
+
+<span class="cmt">// 1. 标记归还时间</span>
+<span class="fn">UPDATE</span> borrow
+SET return_time = NOW()
+WHERE id = ?;
+
+<span class="cmt">// 2. 恢复图书库存 (子查询获取book_id)</span>
+<span class="fn">UPDATE</span> book
+SET stock = stock + <span class="num">1</span>
+WHERE id = (
+  SELECT book_id FROM borrow WHERE id = ?
+);
+
+<span class="cmt">// 3. 减少读者已借数 (子查询获取reader_id)</span>
+<span class="fn">UPDATE</span> reader
+SET current_borrow = current_borrow - <span class="num">1</span>
+WHERE id = (
+  SELECT reader_id FROM borrow WHERE id = ?
+);
+
+conn.commit();
+</div>
+    </div>
+    <div class="card flex-1">
+      <div style="font-size:16px;font-weight:700;color:var(--green-dark);margin-bottom:14px;">逾期判断逻辑（前端 JS）</div>
+      <div class="code-block" style="font-size:12px;">
+<span class="kw">const</span> now = <span class="kw">new</span> Date();
+<span class="kw">const</span> dueDate = <span class="kw">new</span> Date(record.dueTime);
+
+<span class="kw">if</span> (dueDate < now) {
+    <span class="cmt">// 已逾期</span>
+    row.classList.add(<span class="str">'overdue'</span>);
+    statusTag.textContent = <span class="str">'已逾期'</span>;
+    <span class="cmt">// 红色标签 #ff4757</span>
+} <span class="kw">else</span> {
+    <span class="cmt">// 正常借阅中</span>
+    statusTag.textContent = <span class="str">'借阅中'</span>;
+    <span class="cmt">// 绿色标签 #31cf6a</span>
+}</div>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="tag tag-green">正常: #31cf6a 绿色圆角</span>
+        <span class="tag tag-red">逾期: #ff4757 红色圆角</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 15: AI CHAT ==================== -->
+<div class="slide bg-gradient-green">
+  <div class="section-num">15</div>
+  <div class="section-divider" style="border-color:rgba(49,207,106,0.4);"><div class="line"></div><span style="color:rgba(255,255,255,0.5);">Part 04 详细设计 · 创新点</span></div>
+  <h2 class="slide-title" style="color:#fff;">AI 智能问答 —— Prompt 工程策略</h2>
+  <div class="flex-row" style="width:100%;max-width:1100px;">
+    <div class="card dark" style="flex:1;">
+      <div style="font-size:16px;font-weight:700;margin-bottom:14px;color:var(--green-bright);">System Prompt 结构</div>
+      <div style="font-size:13px;line-height:1.8;background:rgba(0,0,0,0.3);padding:18px;border-radius:10px;">
+        <div style="color:var(--green-bright);font-weight:700;margin-bottom:8px;">你是「智能图书助手」，基于以下实时数据回答问题。</div>
+        <div style="opacity:0.8;">
+          === 图书馆统计数据 ===<br>
+          · 图书种类总数: <strong>9种</strong> / 库存总量: <strong>75本</strong><br>
+          · 当前在借数量: <strong>N本</strong><br><br>
+          --- 当前借阅记录 ---<br>
+          · 读者[张三] 借了《Java编程思想》<br>
+          &nbsp;&nbsp;应还时间: 2026-07-16 10:30:00<br><br>
+          --- 回答规则 ---<br>
+          1. 基于以上<strong>真实数据</strong>回答，禁止编造<br>
+          2. 操作类问题引导至对应功能页面<br>
+          3. 推荐书籍需说明作者/分类/库存
+        </div>
+      </div>
+    </div>
+    <div class="card dark" style="flex:1;">
+      <div style="font-size:16px;font-weight:700;margin-bottom:14px;color:var(--green-bright);">多层容错机制</div>
+      <div style="font-size:14px;line-height:2;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="color:var(--orange);">⚠</span> 问题为空 → "请输入问题"
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="color:var(--orange);">⚠</span> HTTP非200 → IOException捕获
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="color:var(--orange);">⚠</span> 解析失败 → 兜底文案
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="color:var(--orange);">⚠</span> 连接超时 15s / 读取超时 30s
+        </div>
+        <div style="margin-top:12px;padding:12px;background:rgba(49,207,106,0.15);border-radius:8px;font-size:13px;">
+          <strong>创新点：</strong>"数据库上下文注入"——每次提问前先查询真实数据组装Prompt，使AI基于事实而非幻觉进行回答
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 16: FRONTEND DESIGN SYSTEM ==================== -->
+<div class="slide bg-white">
+  <div class="section-num">16</div>
+  <div class="section-divider"><div class="line"></div><span>Part 04 详细设计</span></div>
+  <h2 class="slide-title">前端设计系统 —— Greenly 主题</h2>
+  <div style="width:100%;max-width:1100px;">
+    <div class="grid-2" style="margin-bottom:24px;">
+      <div>
+        <div style="font-size:16px;font-weight:700;color:var(--green-dark);margin-bottom:12px;">色彩体系</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:28px;height:28px;border-radius:6px;background:#31cf6a;"></div>
+            <span style="font-size:13px;">主色亮绿 #31cf6a</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:28px;height:28px;border-radius:6px;background:#062418;"></div>
+            <span style="font-size:13px;">森林绿 #062418</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:28px;height:28px;border-radius:6px;background:#ecfbf1;border:1px solid #ddd;"></div>
+            <span style="font-size:13px;">薄荷绿 #ecfbf1</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="width:28px;height:28px;border-radius:6px;background:#ff4757;"></div>
+            <span style="font-size:13px;">错误色 #ff4757</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:16px;font-weight:700;color:var(--green-dark);margin-bottom:12px;">纯CSS @keyframes 动画</div>
+        <div style="font-size:13px;line-height:1.8;">
+          <strong>fadeInUp</strong> 0.65s 页面入场<br>
+          <strong>cardStagger</strong> 0.58s 卡片交错(0.18~0.46s延迟)<br>
+          <strong>modalContentIn</strong> 0.34s 弹性模态框<br>
+          <strong>chatMsgIn</strong> 0.3s 聊天气泡滑入<br>
+          <strong>typingBounce</strong> 1.2s循环 打字指示器<br>
+          <strong>msgSlideIn/Out</strong> Toast消息进出
+        </div>
+      </div>
+    </div>
+    <div class="hl-box">
+      <strong>设计决策：</strong>移除 GSAP 动画库，全部改用纯 CSS @keyframes 实现。原因：GSAP hover 动画导致按钮点击失效（event.target.closest 报错），纯 CSS 方案性能更好且零外部依赖。
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 17: DEMO ENVIRONMENT ==================== -->
+<div class="slide bg-cover">
+  <div class="section-num">17</div>
+  <div class="section-divider" style="border-color:rgba(49,207,106,0.4);"><div class="line"></div><span style="color:rgba(255,255,255,0.5);">Part 05 系统演示</span></div>
+  <h2 class="slide-title" style="color:#fff;">运行环境与启动方式</h2>
+  <div class="grid-2" style="width:100%;max-width:900px;">
+    <div class="card dark">
+      <div style="font-size:17px;font-weight:700;margin-bottom:16px;color:var(--green-bright);">开发环境</div>
+      <div style="font-size:14px;line-height:2;">
+        <div>JDK <strong>1.8</strong> + IntelliJ IDEA</div>
+        <div>MySQL <strong>8</strong> (端口 3310)</div>
+        <div>数据库: <strong>library_jiangshun</strong></div>
+        <div>Maven <strong>3.x</strong> + Cargo Plugin</div>
+        <div>嵌入式 Tomcat <strong>9</strong> (端口 8080)</div>
+      </div>
+    </div>
+    <div class="card dark">
+      <div style="font-size:17px;font-weight:700;margin-bottom:16px;color:var(--green-bright);">快速启动</div>
+      <div class="code-block" style="font-size:14px;padding:16px;border-radius:10px;">
+<span class="cmt"># 一键编译+启动</span>
+mvn clean package cargo:run
+
+<span class="cmt"># 访问地址</span>
+http://localhost:8080/B_Library/
+
+<span class="cmt"># 默认账号</span>
+admin / 123456
+jiangshun / 123456
+</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 18: SCREENSHOT SHOWCASE ==================== -->
+<div class="slide bg-light">
+  <div class="section-num">18</div>
+  <div class="section-divider"><div class="line"></div><span>Part 05 系统演示</span></div>
+  <h2 class="slide-title">功能截图展示</h2>
+  <div class="grid-3" style="width:100%;max-width:1100px;">
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="height:140px;background:linear-gradient(135deg,var(--green-dark),var(--green-forest));display:flex;align-items:center;justify-content:center;">
+        <span style="color:#fff;font-weight:700;font-size:15px;">🔐 登录页</span>
+      </div>
+      <div style="padding:16px;font-size:13px;line-height:1.6;color:var(--text);">
+        Greenly渐变背景 + 居中卡片式表单 + 输入校验
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="height:140px;background:linear-gradient(135deg,#ecfbf1,#d8f8e3);display:flex;align-items:center;justify-content:center;">
+        <span style="color:var(--green-dark);font-weight:700;font-size:15px;">📊 仪表盘</span>
+      </div>
+      <div style="padding:16px;font-size:13px;line-height:1.6;color:var(--text);">
+        5功能入口卡片(交错动画) + AI对话面板
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="height:140px;background:linear-gradient(135deg,#f5f7f5,#e8f9ee);display:flex;align-items:center;justify-content:center;">
+        <span style="color:var(--ink);font-weight:700;font-size:15px;">📚 图书管理</span>
+      </div>
+      <div style="padding:16px;font-size:13px;line-height:1.6;color:var(--text);">
+        表格+搜索栏+分类下拉+分页+CRUD模态框
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="height:140px;background:linear-gradient(135deg,#fff7f0,#ffe8d5);display:flex;align-items:center;justify-content:center;">
+        <span style="color:var(--ink);font-weight:700;font-size:15px;">📖 借阅操作</span>
+      </div>
+      <div style="padding:16px;font-size:13px;line-height:1.6;color:var(--text);">
+        借阅弹窗(输入读者号)+Toast成功提示
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="height:140px;background:linear-gradient(135deg,#f0f7ff,#e0ebff);display:flex;align-items:center;justify-content:center;">
+        <span style="color:var(--ink);font-weight:700;font-size:15px;">📋 归还管理</span>
+      </div>
+      <div style="padding:16px;font-size:13px;line-height:1.6;color:var(--text);">
+        在借列表 + 绿色"借阅中"/红色"已逾期"标签
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="height:140px;background:linear-gradient(135deg,#f5f0ff,#ede5ff);display:flex;align-items:center;justify-content:center;">
+        <span style="color:var(--ink);font-weight:700;font-size:15px;">🤖 AI问答</span>
+      </div>
+      <div style="padding:16px;font-size:13px;line-height:1.6;color:var(--text);">
+        对话气泡+打字等待动画+Markdown渲染回复
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 19: BORROW FLOW DEMO ==================== -->
+<div class="slide bg-white">
+  <div class="section-num">19</div>
+  <div class="section-divider"><div class="line"></div><span>Part 05 系统演示</span></div>
+  <h2 class="slide-title">借阅完整流程演示</h2>
+  <div style="width:100%;max-width:900px;display:flex;flex-direction:column;align-items:center;gap:12px;">
+    <div class="flow-box start" style="min-width:280px;">Step 1: 进入借阅管理页</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box process" style="min-width:280px;">Step 2: 浏览图书列表 (搜索/分类筛选)</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box process" style="min-width:280px;">Step 3: 选择库存&gt;0的图书 → 点击"借阅"</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box process" style="min-width:280px;">Step 4: 弹出借阅模态框 → 输入读者编号 R001</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box process" style="min-width:280px;">Step 5: 点击"确认借阅" → 校验链通过</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box process" style="min-width:280px;background:var(--green-mint);border-color:var(--green-bright);">Step 6: 显示 Toast "借阅成功！应还日期: 30天后"</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box end" style="min-width:280px;">Step 7: 列表自动刷新 → 该书库存 5→4</div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 20: SUMMARY ==================== -->
+<div class="slide bg-cover">
+  <div class="section-num">20</div>
+  <div class="section-divider" style="border-color:rgba(49,207,106,0.4);"><div class="line"></div><span style="color:rgba(255,255,255,0.5);">Part 06 总结与展望</span></div>
+  <h2 class="slide-title" style="color:#fff;">项目成果总结</h2>
+  <div class="grid-2" style="width:100%;max-width:1050px;">
+    <div class="card dark">
+      <div style="font-size:17px;font-weight:700;margin-bottom:16px;color:var(--green-bright);">✦ 功能完备性</div>
+      <div style="font-size:14px;line-height:1.9;">
+        · <strong>6大模块 × 30+功能点</strong> 全部实现<br>
+        · 覆盖图书全生命周期管理<br>
+        · AI智能问答提供增值服务能力
+      </div>
+    </div>
+    <div class="card dark">
+      <div style="font-size:17px;font-weight:700;margin-bottom:16px;color:var(--green-bright);">✦ 架构合理性</div>
+      <div style="font-size:14px;line-height:1.9;">
+        · MVC三层 + DAO 五层清晰分离<br>
+        · 9个Servlet统一Action分发<br>
+        · Session双重安全守卫机制
+      </div>
+    </div>
+    <div class="card dark">
+      <div style="font-size:17px;font-weight:700;margin-bottom:16px;color:var(--green-bright);">✦ 技术亮点</div>
+      <div style="font-size:14px;line-height:1.9;">
+        · 借阅/归还<strong>跨表事务</strong>一致性保障<br>
+        · PreparedStatement<strong>全量防注入</strong><br>
+        · DeepSeek + <strong>数据库上下文注入</strong>Prompt工程<br>
+        · 纯CSS @keyframes<strong>替代GSAP</strong>
+      </div>
+    </div>
+    <div class="card dark">
+      <div style="font-size:17px;font-weight:700;margin-bottom:16px;color:var(--green-bright);">✦ 工程规范</div>
+      <div style="font-size:14px;line-height:1.9;">
+        · Maven标准化 + Cargo嵌入式部署<br>
+        · 统一UTF-8编码过滤 + JSON响应格式<br>
+        · Greenly设计系统(变量/动画/组件/响应式)
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 21: FUTURE WORK ==================== -->
+<div class="slide bg-light">
+  <div class="section-num">21</div>
+  <div class="section-divider"><div class="line"></div><span>Part 06 总结与展望</span></div>
+  <h2 class="slide-title">不足与改进方向</h2>
+  <div style="width:100%;max-width:1000px;">
+    <table class="data-table">
+      <thead><tr><th style="width:40%;">当前不足</th><th>未来改进方向</th></tr></thead>
+      <tbody>
+        <tr><td>密码明文存储</td><td>升级 BCrypt 加盐哈希算法</td></tr>
+        <tr><td>仅管理员单一角色</td><td>扩展读者自助门户（续借/查询）</td></tr>
+        <tr><td>AI历史仅保存在会话中</td><td>引入数据库持久化 + 多轮上下文</td></tr>
+        <tr><td>缺少自动化测试框架</td><td>引入 JUnit + Selenium UI测试</td></tr>
+        <tr><td>无 Redis 缓存层</td><td>热点数据缓存优化查询性能</td></tr>
+        <tr><td>单机部署模式</td><td>支持 Nginx 反向代理 + MySQL 主从</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ==================== SLIDE 22: THANK YOU ==================== -->
+<div class="slide bg-cover" style="justify-content:center;">
+  <div style="text-align:center;">
+    <div style="font-size:clamp(40px,7vw,80px);font-weight:900;color:#fff;letter-spacing:-0.03em;margin-bottom:20px;">
+      感谢聆听
+    </div>
+    <div style="font-size:20px;color:var(--green-bright);font-weight:600;margin-bottom:40px;">
+      Thanks for Your Attention
+    </div>
+    <div style="width:80px;height:3px;background:var(--green-bright);margin:0 auto 40px;border-radius:2px;"></div>
+    <div style="font-size:15px;color:rgba(255,255,255,0.6);line-height:2;max-width:550px;margin:0 auto;">
+      感谢指导教师孙畅畅老师的悉心指导<br>
+      感谢软件学院各位教师的辛勤授课<br>
+      感谢同学们的互助讨论与帮助
+    </div>
+    <div style="margin-top:48px;font-size:18px;color:rgba(255,255,255,0.45);font-weight:500;">
+      请各位老师批评指正
+    </div>
+  </div>
+</div>
+
+</div><!-- end slides-container -->
+
+<div class="slide-counter" id="slideCounter">1 / 22</div>
+<div class="nav-hints">
+  <kbd>←</kbd> 上一页
+  <kbd>→</kbd> 下一页
+  <kbd>F</kbd> 全屏
+</div>
+
+<script>
+(function() {
+  const slides = document.querySelectorAll('.slide');
+  const progressBar = document.getElementById('progressBar');
+  const counter = document.getElementById('slideCounter');
+  let currentIndex = 0;
+  const total = slides.length;
+
+  function goTo(index, direction) {
+    if (index < 0 || index >= total) return;
+
+    const current = slides[currentIndex];
+    const next = slides[index];
+
+    current.classList.remove('active');
+    current.classList.add(direction > 0 ? 'exit-left' : '');
+
+    setTimeout(function() {
+      current.classList.remove('exit-left');
+      current.style.visibility = 'hidden';
+      current.style.transform = direction > 0 ? 'translateX(60px)' : 'translateX(-60px)';
+    }, 300);
+
+    next.style.visibility = 'visible';
+    next.style.transform = direction > 0 ? 'translateX(60px)' : 'translateX(-60px)';
+    
+    // Force reflow
+    void next.offsetWidth;
+
+    next.classList.add('active');
+
+    currentIndex = index;
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const pct = ((currentIndex + 1) / total * 100).toFixed(1);
+    progressBar.style.width = pct + '%';
+    counter.textContent = (currentIndex + 1) + ' / ' + total;
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      goTo(currentIndex + 1, 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      goTo(currentIndex - 1, -1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      goTo(0, currentIndex > 0 ? -1 : 1);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      goTo(total - 1, 1);
+    } else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(function(){});
+      } else {
+        document.exitFullscreen();
+      }
+    }
+  });
+
+  // Click/touch navigation
+  let touchStartX = 0;
+  document.addEventListener('touchstart', function(e) {
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+
+  document.addEventListener('touchend', function(e) {
+    const diff = touchStartX - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) goTo(currentIndex + 1, 1);
+      else goTo(currentIndex - 1, -1);
+    }
+  }, { passive: true });
+
+  // Init first slide
+  updateProgress();
+
+})();
+</script>
+
+</body>
+</html>
