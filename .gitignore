@@ -26,3 +26,10 @@ Desktop.ini
 *.bak
 *.swp
 *~
+
+# ========== Node.js（Playwright 测试工具）==========
+node_modules/
+package.json
+package-lock.json
+test-*.png
+test-*.js

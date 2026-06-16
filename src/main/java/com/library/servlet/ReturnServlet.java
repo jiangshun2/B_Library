@@ -1,6 +1,8 @@
 package com.library.servlet;
 
+import com.library.dao.BorrowDao;
 import com.library.model.Borrow;
+import com.library.model.Reader;
 import com.library.service.BorrowService;
 import com.library.util.JSONUtil;
 import javax.servlet.ServletException;
@@ -17,6 +19,7 @@ import java.util.List;
 public class ReturnServlet extends HttpServlet {
 
     private BorrowService borrowService = new BorrowService();
+    private BorrowDao borrowDao = new BorrowDao();
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
@@ -31,7 +34,10 @@ public class ReturnServlet extends HttpServlet {
         response.setContentType("application/json;charset=UTF-8");
 
         HttpSession session = request.getSession(false);
-        if (session == null || session.getAttribute("admin") == null) {
+        boolean isAdmin = session != null && session.getAttribute("admin") != null;
+        boolean isReader = session != null && session.getAttribute("reader") != null;
+
+        if (!isAdmin && !isReader) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             PrintWriter out = response.getWriter();
             out.write(JSONUtil.resultToJSON(false, "未登录"));
@@ -49,7 +55,7 @@ public class ReturnServlet extends HttpServlet {
                 handleList(request, out);
                 break;
             case "return":
-                handleReturn(request, out);
+                handleReturn(request, out, isReader, session);
                 break;
             default:
                 out.write(JSONUtil.resultToJSON(false, "未知操作"));
@@ -67,8 +73,29 @@ public class ReturnServlet extends HttpServlet {
         out.write(JSONUtil.borrowPageResultToJSON(borrows, total, pageNum, pageSize));
     }
 
-    private void handleReturn(HttpServletRequest request, PrintWriter out) {
-        Integer borrowId = parseInt(request.getParameter("borrowId"), null);
+    private void handleReturn(HttpServletRequest request, PrintWriter out, boolean isReader, HttpSession session) {
+        // 兼容前端传来的 recordId 或 borrowId
+        String borrowIdStr = request.getParameter("recordId");
+        if (borrowIdStr == null || borrowIdStr.trim().isEmpty()) {
+            borrowIdStr = request.getParameter("borrowId");
+        }
+        Integer borrowId = parseInt(borrowIdStr, null);
+
+        if (borrowId == null) {
+            out.write(JSONUtil.resultToJSON(false, "缺少借阅记录ID"));
+            return;
+        }
+
+        // 读者还书时校验该借阅记录属于当前读者
+        if (isReader) {
+            Reader reader = (Reader) session.getAttribute("reader");
+            Borrow borrow = borrowDao.findById(borrowId);
+            if (borrow == null || borrow.getReaderId() != reader.getId()) {
+                out.write(JSONUtil.resultToJSON(false, "无权操作此借阅记录"));
+                return;
+            }
+        }
+
         String message = borrowService.returnBook(borrowId);
         boolean success = "归还成功".equals(message);
         out.write(JSONUtil.resultToJSON(success, message));

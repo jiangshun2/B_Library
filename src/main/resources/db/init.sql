@@ -26,6 +26,7 @@ CREATE TABLE book (
 CREATE TABLE reader (
     id INT PRIMARY KEY AUTO_INCREMENT,
     reader_no VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(100) DEFAULT '123456',
     name VARCHAR(50) NOT NULL,
     phone VARCHAR(20),
     max_borrow INT DEFAULT 5,
@@ -64,9 +65,9 @@ INSERT INTO book (book_name, isbn, author, publisher, category, stock) VALUES
 ('Redis设计与实现', '9787111550251', '黄健宏', '机械工业出版社', '数据库', 4),
 ('Spring实战', '9787115417305', 'Craig Walls', '人民邮电出版社', 'Java', 5);
 
-INSERT INTO reader (reader_no, name, phone, max_borrow, current_borrow) VALUES
-('R001', '张三', '13800138001', 5, 0),
-('R002', '李四', '13800138002', 5, 0),
-('R003', '王五', '13800138003', 5, 0),
-('R004', '赵六', '13800138004', 5, 0),
-('R005', '钱七', '13800138005', 5, 0);
+INSERT INTO reader (reader_no, password, name, phone, max_borrow, current_borrow) VALUES
+('R001', '123456', '张三', '13800138001', 5, 0),
+('R002', '123456', '李四', '13800138002', 5, 0),
+('R003', '123456', '王五', '13800138003', 5, 0),
+('R004', '123456', '赵六', '13800138004', 5, 0),
+('R005', '123456', '钱七', '13800138005', 5, 0);

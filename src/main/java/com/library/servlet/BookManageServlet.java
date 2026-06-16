@@ -31,16 +31,22 @@ public class BookManageServlet extends HttpServlet {
         response.setContentType("application/json;charset=UTF-8");
 
         HttpSession session = request.getSession(false);
-        if (session == null || session.getAttribute("admin") == null) {
+        boolean isAdmin = session != null && session.getAttribute("admin") != null;
+        boolean isReader = session != null && session.getAttribute("reader") != null;
+
+        String action = request.getParameter("action");
+        if (action == null) action = "list";
+
+        // 读操作：admin 和 reader 均可访问
+        boolean isReadAction = "list".equals(action) || "get".equals(action) || "categories".equals(action);
+
+        if (!isAdmin && !(isReader && isReadAction)) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             PrintWriter out = response.getWriter();
             out.write(JSONUtil.resultToJSON(false, "未登录"));
             out.flush();
             return;
         }
-
-        String action = request.getParameter("action");
-        if (action == null) action = "list";
 
         PrintWriter out = response.getWriter();
 

@@ -3,6 +3,7 @@ package com.library.model;
 public class Reader {
     private Integer id;
     private String readerNo;
+    private String password;
     private String name;
     private String phone;
     private Integer maxBorrow;
@@ -14,6 +15,8 @@ public class Reader {
     public void setId(Integer id) { this.id = id; }
     public String getReaderNo() { return readerNo; }
     public void setReaderNo(String readerNo) { this.readerNo = readerNo; }
+    public String getPassword() { return password; }
+    public void setPassword(String password) { this.password = password; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public String getPhone() { return phone; }

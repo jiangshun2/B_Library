@@ -22,14 +22,14 @@ import org.json.JSONObject;
 
 /**
  * AI 智能问答 Servlet
- * 对接 DeepSeek 大模型，结合图书馆数据库数据提供智能问答服务
+ * 对接 Agnes AI 大模型（兼容OpenAI协议），结合图书馆数据库数据提供智能问答服务
  */
 @WebServlet("/ai/chat")
 public class AiChatServlet extends HttpServlet {
 
-    private static final String API_URL = "https://api.deepseek.com/chat/completions";
-    private static final String MODEL_ID = "deepseek-chat";
-    private static final String API_KEY = "sk-c3713be202c64449bffc133b7b78fd32";
+    private static final String API_URL = "https://apihub.agnes-ai.com/v1/chat/completions";
+    private static final String MODEL_ID = "agnes-2.0-flash";
+    private static final String API_KEY = "sk-6ZPaY6mFya1shYzYbRCCS1hwUQVrm3lGyZYdVi47mJQAC5jq";
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -52,8 +52,8 @@ public class AiChatServlet extends HttpServlet {
             // 构建数据库上下文
             String dbContext = buildDbContext();
 
-            // 调用DeepSeek API
-            String aiResponse = callDeepSeekApi(question, dbContext);
+            // 调用Agnes AI API
+            String aiResponse = callAgnesApi(question, dbContext);
 
             result.put("success", true);
             result.put("reply", aiResponse);
@@ -143,9 +143,9 @@ public class AiChatServlet extends HttpServlet {
     }
 
     /**
-     * 调用 DeepSeek 大模型API
+     * 调用 Agnes AI 大模型API（兼容OpenAI协议）
      */
-    private String callDeepSeekApi(String userQuestion, String dbContext) throws IOException {
+    private String callAgnesApi(String userQuestion, String dbContext) throws IOException {
         URL url = new URL(API_URL);
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("POST");
@@ -206,7 +206,7 @@ public class AiChatServlet extends HttpServlet {
                 errorSb.append(errorLine);
             }
             errorReader.close();
-            throw new IOException("DeepSeek API调用失败 HTTP " + responseCode + ": " + errorSb.toString());
+            throw new IOException("Agnes AI API调用失败 HTTP " + responseCode + ": " + errorSb.toString());
         }
     }
 }

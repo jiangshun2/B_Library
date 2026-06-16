@@ -143,12 +143,13 @@ public class ReaderDao {
 
         try {
             conn = DBUtil.getConnection();
-            String sql = "INSERT INTO reader (reader_no, name, phone, max_borrow, current_borrow) VALUES (?, ?, ?, ?, 0)";
+            String sql = "INSERT INTO reader (reader_no, password, name, phone, max_borrow, current_borrow) VALUES (?, ?, ?, ?, ?, 0)";
             ps = conn.prepareStatement(sql);
             ps.setString(1, reader.getReaderNo());
-            ps.setString(2, reader.getName());
-            ps.setString(3, reader.getPhone());
-            ps.setInt(4, reader.getMaxBorrow() != null ? reader.getMaxBorrow() : 5);
+            ps.setString(2, reader.getPassword() != null ? reader.getPassword() : "123456");
+            ps.setString(3, reader.getName());
+            ps.setString(4, reader.getPhone());
+            ps.setInt(5, reader.getMaxBorrow() != null ? reader.getMaxBorrow() : 5);
             return ps.executeUpdate() > 0;
         } catch (Exception e) {
             e.printStackTrace();
@@ -205,10 +206,44 @@ public class ReaderDao {
         Reader reader = new Reader();
         reader.setId(rs.getInt("id"));
         reader.setReaderNo(rs.getString("reader_no"));
+        reader.setPassword(rs.getString("password"));
         reader.setName(rs.getString("name"));
         reader.setPhone(rs.getString("phone"));
         reader.setMaxBorrow(rs.getInt("max_borrow"));
         reader.setCurrentBorrow(rs.getInt("current_borrow"));
         return reader;
+    }
+
+    /**
+     * 添加读者（注册用，别名方法）
+     */
+    public boolean add(Reader reader) {
+        return insert(reader);
+    }
+
+    /**
+     * 获取下一个可用的读者编号序号（如当前最大是 R005 → 返回 6）
+     */
+    public int getNextReaderNo() {
+        int maxNo = 0;
+        Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet rs = null;
+
+        try {
+            conn = DBUtil.getConnection();
+            String sql = "SELECT MAX(CAST(SUBSTRING(reader_no, 2) AS UNSIGNED)) FROM reader";
+            ps = conn.prepareStatement(sql);
+            rs = ps.executeQuery();
+            if (rs.next() && rs.getObject(1) != null) {
+                maxNo = rs.getInt(1);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        } finally {
+            DBUtil.close(rs, ps, conn);
+        }
+
+        return maxNo + 1;
     }
 }
